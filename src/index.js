@@ -1,35 +1,41 @@
 require('dotenv').config();
 const PORT = process.env.PORT || 5000;
 const express = require('express');
+const compression = require('compression');
 const cors = require('cors');
 const https = require('https');
 const fs = require('fs');
 
-
 const usersRouters = require('./routes/users');
 const collsRouters = require('./routes/colls');
 const customersRouters = require('./routes/customers');
-const blastsRouters =  require('./routes/blasts');
+const blastsRouters = require('./routes/blasts');
 const middlewareLogRequest = require('./middleware/logs');
 const upload = require('./middleware/multer');
 const crRouter = require('./routes/cashratio');
 const sertifRouter = require('./routes/sertifs');
-const rbbRouter = require('./routes/rbbs')
+const rbbRouter = require('./routes/rbbs');
+// const tunggakanPusatRouter = require('./routes/tunggakanPusat');
+const tunggakanRouter = require('./routes/tunggakan');
+const dashboardRoutes = require('./routes/dashboard');
 
 const app = express();
+app.use(compression());
+
 const options = {
   key: fs.readFileSync('./key.pem'),
   cert: fs.readFileSync('./combined.pem')
 };
 
 app.use(express.urlencoded({ extended: true }));
-app.use(cors({
-  origin: '*',  
-  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-  credentials: true,
-  allowedHeaders: 'Content-Type,Authorization', 
-}));
-
+app.use(
+  cors({
+    origin: '*',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true,
+    allowedHeaders: 'Content-Type,Authorization'
+  })
+);
 
 app.use(middlewareLogRequest);
 app.use(express.json());
@@ -40,23 +46,30 @@ app.use('/customers', customersRouters);
 app.use('/blasts', blastsRouters);
 app.use('/cashratio', crRouter);
 app.use('/sertifs', sertifRouter);
-app.use('/rbb', rbbRouter)
+app.use('/rbb', rbbRouter);
+// app.use('/tunggakanPusat', tunggakanPusatRouter);
+app.use('/tunggakan', tunggakanRouter);
+app.use('/dashboard', dashboardRoutes);
+app.use(compression());
+
 app.post('/upload', upload.single('photo'), (req, res) => {
   res.json({
-    message: 'Upload berhasil',
+    message: 'Upload berhasil'
   });
 });
 
 app.use((err, req, res, next) => {
   res.json({
-    message: err.message,
+    message: err.message
   });
 });
+
+// AKTIFKAN KETIKA MAU DIHOSTING
 
 https.createServer(options, app).listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
  });
 
-// app.listen(PORT, () =>{
-//  console.log(`Server listening on port ${PORT}`)
-// })
+// app.listen(PORT, () => {
+//   console.log(`Server listening on port ${PORT}`);
+// });

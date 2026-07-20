@@ -2,7 +2,8 @@ const dbPool = require('../config/databases');
 const mssql = require('mssql');
 
 const getAllCustomers = () => {
-  const SQLQuery = 'SELECT top 5 nocif, nama, nokontrak, kdprd, mdlawal FROM TOFLMB WHERE stsrec=\'A\' ORDER BY nama';
+  const SQLQuery =
+    "SELECT top 5 nocif, nama, nokontrak, kdprd, mdlawal FROM TOFLMB WHERE stsrec='A' ORDER BY nama";
 
   return dbPool.query(SQLQuery);
 };
@@ -78,18 +79,18 @@ const searchCostomers = (body) => {
                           TOFLMB.tglakad DESC
                         `;
 
-                        const request = dbPool.request();
-                        request.input('nama', mssql.VarChar, `%${body.nama}%`);
-                      
-                        return request.query(SQLQuery).then((result) => result.recordset);
-                      };
+  const request = dbPool.request();
+  request.input('nama', mssql.VarChar, `%${body.nama}%`);
+
+  return request.query(SQLQuery).then((result) => result.recordset);
+};
+
 const ViewOs = () => {
   const SQLQuery = `SELECT SUM (TOFLMB.osmdlc) as totalos from TOFLMB
                     WHERE ( TOFLMB.stsrec in ('A', 'N') ) AND TOFLMB.ststrn = '*' AND
                         ( TOFLMB.pokpby NOT IN ('12', '30','18') )  AND
                           ( TOFLMB.kdloc >= '00' AND TOFLMB.kdloc <= '99' )  AND 	
                           ( TOFLMB.stsacc NOT IN('W','C'))`;
-
   return dbPool.query(SQLQuery);
 };
 
@@ -106,9 +107,7 @@ const ViewOsByKdloc = async (kdlocId) => {
         TOFLMB.kdloc >= @kdlocId AND TOFLMB.kdloc <= @kdlocId
       )`;
 
-    const result = await dbPool.request()
-      .input('kdlocId', kdlocId)
-      .query(SQLQuery);
+    const result = await dbPool.request().input('kdlocId', kdlocId).query(SQLQuery);
 
     return result.recordset;
   } catch (error) {
@@ -216,5 +215,5 @@ module.exports = {
   ViewOs,
   getAllArrears,
   ViewOsByKdloc,
-  getAllRealisasi,
+  getAllRealisasi
 };

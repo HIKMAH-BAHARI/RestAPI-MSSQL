@@ -21,6 +21,11 @@ const config = {
   },
 };
 
+console.log("Current directory :", process.cwd());
+console.log("DB_SERVER =", process.env.DB_SERVER);
+console.log("DB_USERNAME =", process.env.DB_USERNAME);
+console.log("DB_NAME =", process.env.DB_NAME);
+
 const dbPool = new mssql.ConnectionPool(config);
 
 async function connectDB() {

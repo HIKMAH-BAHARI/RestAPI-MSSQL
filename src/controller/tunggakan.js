@@ -1,0 +1,147 @@
+const TunggakanModel = require('../models/tunggakan');
+const { generatePdfDetailTagihan } = require('../services/pdfDetailTagihan');
+
+const getTunggakan = async (req, res) => {
+  // console.log('ORIGINAL URL =', req.originalUrl);
+  // console.log('QUERY =', req.query);
+  try {
+    const { kdloc = 'ALL', nama = '', ao = '', kolek = '', hari = '', tanggal = '' } = req.query;
+
+    // console.log('<<<<<<<<<<<<<<<<<<<');
+    // console.time('QUERY');
+
+    const { recordset } = await TunggakanModel.getTunggakan({
+      kdloc,
+      nama,
+      ao,
+      kolek,
+      hari,
+      tanggal
+    });
+
+    // const test = recordset.find((x) => x.nokontrak === '4150100063');
+
+    // console.log(test);
+    // const data421 = recordset.find((x) => x.nokontrak === '4210101997');
+    // console.log(data421);
+    // console.log('<<<<<<<data421>>>>>>>');
+
+    // console.log('Jumlah Data :', recordset.length);
+
+    // console.log(
+    //   'Ukuran JSON :',
+    //   (Buffer.byteLength(JSON.stringify(recordset)) / 1024 / 1024).toFixed(2),
+    //   'MB'
+    // );
+    // console.log(recordset.length);
+    res.json({
+      data: recordset
+    });
+
+    // console.log('>>>>>>>>>>>>>>>>>>>');
+    // console.timeEnd('QUERY');
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      message: 'Server Error',
+      serverMessage: error.message
+    });
+  }
+};
+
+const exportDetailTagihan = async (req, res) => {
+  try {
+    const { nokontrak } = req.params;
+
+    const headerResult = await TunggakanModel.getHeaderTagihan(nokontrak);
+    const detailResult = await TunggakanModel.getDetailTagihan(nokontrak);
+    const serverDateResult = await TunggakanModel.getServerDate();
+
+    const serverDate = serverDateResult.recordset[0].serverDate;
+
+    if (headerResult.recordset.length === 0) {
+      return res.status(404).json({
+        message: 'Data tidak ditemukan'
+      });
+    }
+
+    const header = headerResult.recordset[0];
+
+    // console.log('HEADER =', header);
+
+    header.angsuranBulanan = Number(header.angsmdl || 0) + Number(header.angsmgn || 0);
+
+    // console.log('ANGSMDL =', header.angsmdl);
+    // console.log('ANGSMGN =', header.angsmgn);
+    // console.log('ANGSURAN =', header.angsuranBulanan);
+
+    header.angsuranBulanan = Number(header.angsmdl || 0) + Number(header.angsmgn || 0);
+
+    // header.periode = `${bulanIndonesia[serverDate.getMonth()]} ${serverDate.getFullYear()}`;
+
+    header.serverDate = serverDate;
+
+    const detail = detailResult.recordset.map((item) => ({
+      ...item,
+      sisatagihan:
+        Number(item.tagmdl || 0) +
+        Number(item.tagmgn || 0) +
+        Number(item.tagdnd || 0) -
+        Number(item.byrmdl || 0) -
+        Number(item.byrmgn || 0) -
+        Number(item.byrdnd || 0)
+    }));
+
+    // const server = serverDateResult.recordset[0];
+    // const translateBulan = {
+    //   January: 'Januari',
+    //   February: 'Februari',
+    //   March: 'Maret',
+    //   April: 'April',
+    //   May: 'Mei',
+    //   June: 'Juni',
+    //   July: 'Juli',
+    //   August: 'Agustus',
+    //   September: 'September',
+    //   October: 'Oktober',
+    //   November: 'November',
+    //   December: 'Desember'
+    // };
+
+    if (detail.length > 0) {
+      const terakhir = detail[detail.length - 1];
+
+      header.periode = serverDateResult.recordset[0].periode;
+      header.serverDate = serverDateResult.recordset[0].serverDate;
+      // header.serverDate = server.serverDate;
+    } else {
+      header.periode = '-';
+    }
+
+    generatePdfDetailTagihan({
+      res,
+      header,
+      detail,
+      user: req.user?.username || req.user?.userid || 'SYSTEM'
+    });
+
+    // console.log(">>>>>>>>>>>>>>");
+
+    // console.log(serverDate);
+    // console.log(serverDate.getMonth());
+    // console.log(serverDate.getFullYear());
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      message: 'Server Error',
+      serverMessage: error.message
+    });
+  }
+};
+
+module.exports = {
+  getTunggakan,
+  exportDetailTagihan
+};
