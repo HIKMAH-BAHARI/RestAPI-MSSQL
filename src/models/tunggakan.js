@@ -278,7 +278,6 @@ const getTunggakan = async (params) => {
 
   (F.osmdlc + F.osmgnc) AS sisa_tag,
   F.osmdlc AS total_os,
-  F.osmgnc AS total_osmgn,
   F.HARITGKMDL,
   F.HARITGKMGN,
 
