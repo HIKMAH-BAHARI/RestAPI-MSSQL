@@ -1,13 +1,13 @@
-const express = require('express')
+const express = require('express');
 
-const router = express.Router()
+const router = express.Router();
 
-const authenticateToken = require('../middleware/authenticateToken')
+const authenticateToken = require('../middleware/authenticateToken');
 
-const Controller = require('../controller/tunggakanPusat')
+const Controller = require('../controller/tunggakanPusat');
 
-// router.use(authenticateToken)
+router.use(authenticateToken);
 
-router.get('/', Controller.getTunggakanPusat)
+router.get('/', Controller.getTunggakanPusat);
 
-module.exports = router
+module.exports = router;
