@@ -1,14 +1,35 @@
 const TunggakanModel = require('../models/tunggakan');
+const productMapping = require('../helpers/productMapping');
 const { generatePdfDetailTagihan } = require('../services/pdfDetailTagihan');
 
 const getTunggakan = async (req, res) => {
-  // console.log('ORIGINAL URL =', req.originalUrl);
+  // console.log('PRODUK =', req.query.produk);
   // console.log('QUERY =', req.query);
   try {
-    const { kdloc = 'ALL', nama = '', ao = '', kolek = '', hari = '', tanggal = '' } = req.query;
+    const {
+      kdloc = 'ALL',
+      nama = '',
+      ao = '',
+      produk = [],
+      kolek = '',
+      hari = '',
+      tanggal = ''
+    } = req.query;
 
+    let produkArray = [];
+
+    if (produk) {
+      try {
+        produkArray = JSON.parse(produk);
+      } catch (err) {
+        produkArray = [];
+      }
+    }
+
+    // console.log('Produk Array =', produkArray);
     // console.log('<<<<<<<<<<<<<<<<<<<');
     // console.time('QUERY');
+    // console.log(req.query);
 
     const { recordset } = await TunggakanModel.getTunggakan({
       kdloc,
@@ -16,7 +37,8 @@ const getTunggakan = async (req, res) => {
       ao,
       kolek,
       hari,
-      tanggal
+      tanggal,
+      produk: produkArray
     });
 
     // const test = recordset.find((x) => x.nokontrak === '4150100063');
@@ -46,6 +68,25 @@ const getTunggakan = async (req, res) => {
     res.status(500).json({
       message: 'Server Error',
       serverMessage: error.message
+    });
+  }
+};
+
+const getProducts = async (req, res) => {
+  try {
+    const products = Object.keys(productMapping).map((item) => ({
+      value: item,
+      label: item
+    }));
+
+    res.json({
+      success: true,
+      data: products
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message
     });
   }
 };
@@ -143,5 +184,6 @@ const exportDetailTagihan = async (req, res) => {
 
 module.exports = {
   getTunggakan,
+  getProducts,
   exportDetailTagihan
 };

@@ -1,10 +1,11 @@
 const dbPool = require('../config/databases');
 const mssql = require('mssql');
+const productMapping = require('../helpers/productMapping');
 
 // console.log('MODEL TUNGGAKAN TERLOAD');
 
 const getTunggakan = async (params) => {
-  let { kdloc, nama, ao, kolek, hari, tanggal } = params;
+  let { kdloc, nama, ao, kolek, hari, tanggal, produk } = params;
   //   let filterKdloc = '';
 
   if (Array.isArray(kdloc)) kdloc = kdloc[0];
@@ -20,6 +21,25 @@ const getTunggakan = async (params) => {
   kolek = String(kolek || '');
   hari = String(hari || '');
   tanggal = String(tanggal || '');
+
+  let filterProduk = '';
+
+  if (produk) {
+    // Bisa menerima string maupun array
+    const produkDipilih = Array.isArray(produk) ? produk : [produk];
+
+    // Menggabungkan seluruh kdprd dari semua produk
+    const semuaKdprd = produkDipilih.flatMap((item) => productMapping[item] || []);
+
+    // Menghapus duplikasi
+    const kdprdUnique = [...new Set(semuaKdprd)];
+    // console.log('KDPRD =', kdprdUnique);
+    // console.log('FILTER =', filterProduk);
+
+    if (kdprdUnique.length > 0) {
+      filterProduk = `AND F.kdprd IN (${kdprdUnique.map((x) => `'${x}'`).join(',')})`;
+    }
+  }
 
   //   if (kdloc === 'ALL') {
   //     filterKdloc = `
@@ -346,6 +366,8 @@ WHERE
     OR F.tgltagih = @tanggal
   )
 
+  ${filterProduk}
+
 ORDER BY
   hari_tunggakan DESC,
   F.colbaru DESC,
@@ -360,6 +382,7 @@ ORDER BY
   request.input('kolek', mssql.VarChar, kolek || '');
   request.input('hari', mssql.VarChar, hari || '');
   request.input('tanggal', mssql.VarChar, tanggal || '');
+  // request.input('produk', mssql.VarChar, produk || '');
 
   //   console.log('typeof kdloc =', typeof kdloc, kdloc);
   //   console.log('typeof nama =', typeof nama, nama);

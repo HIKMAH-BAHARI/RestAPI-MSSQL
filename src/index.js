@@ -66,10 +66,10 @@ app.use((err, req, res, next) => {
 
 // AKTIFKAN KETIKA MAU DIHOSTING
 
-https.createServer(options, app).listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
-});
-
-// app.listen(PORT, () => {
+// https.createServer(options, app).listen(PORT, () => {
 //   console.log(`Server listening on port ${PORT}`);
 // });
+
+app.listen(PORT, () => {
+  console.log(`Server listening on port ${PORT}`);
+});
