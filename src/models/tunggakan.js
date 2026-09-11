@@ -5,18 +5,18 @@ const productMapping = require('../helpers/productMapping');
 // console.log('MODEL TUNGGAKAN TERLOAD');
 
 const getTunggakan = async (params) => {
-  let { kdloc, nama, ao, kolek, hari, tanggal, produk } = params;
+  let { kdloc, keyword, ao, kolek, hari, tanggal, produk } = params;
   //   let filterKdloc = '';
 
   if (Array.isArray(kdloc)) kdloc = kdloc[0];
-  if (Array.isArray(nama)) nama = nama[0];
+  if (Array.isArray(keyword)) keyword = keyword[0];
   if (Array.isArray(ao)) ao = ao[0];
   if (Array.isArray(kolek)) kolek = kolek[0];
   if (Array.isArray(hari)) hari = hari[0];
   if (Array.isArray(tanggal)) tanggal = tanggal[0];
 
   kdloc = String(kdloc || 'ALL');
-  nama = String(nama || '');
+  keyword = String(keyword || '');
   ao = String(ao || '');
   kolek = String(kolek || '');
   hari = String(hari || '');
@@ -46,6 +46,7 @@ const getTunggakan = async (params) => {
   SELECT
   F.nokontrak,
   F.nama,
+  C.noid,
   C.hp,
   C.alamat,
   C.kelurahan,
@@ -247,8 +248,10 @@ WHERE
   AND F.ststrn = '*'
   AND F.pokpby NOT IN ('12', '30', '18')
   AND (
-    @nama = ''
-    OR F.nama LIKE '%' + @nama + '%'
+    @keyword = ''
+    OR F.nama LIKE '%' + @keyword + '%'
+    OR F.nokontrak LIKE '%' + @keyword + '%'
+    OR C.noid LIKE '%' + @keyword + '%'
   )
   AND (
     @ao = ''
@@ -289,7 +292,7 @@ ORDER BY
   const request = dbPool.request();
 
   request.input('kdloc', mssql.VarChar, kdloc);
-  request.input('nama', mssql.VarChar, nama || '');
+  request.input('keyword', mssql.VarChar, keyword || '');
   request.input('ao', mssql.VarChar, ao || '');
   request.input('kolek', mssql.VarChar, kolek || '');
   request.input('hari', mssql.VarChar, hari || '');
@@ -312,6 +315,7 @@ const getHeaderTagihan = async (nokontrak) => {
     SELECT
       F.nokontrak,
       F.nama,
+      C.noid,
       F.osmdlc,
       F.osmgnc,
       F.angsmdl,

@@ -8,7 +8,7 @@ const getTunggakan = async (req, res) => {
   try {
     const {
       kdloc = 'ALL',
-      nama = '',
+      keyword = '',
       ao = '',
       produk = [],
       kolek = '',
@@ -33,7 +33,7 @@ const getTunggakan = async (req, res) => {
 
     const { recordset } = await TunggakanModel.getTunggakan({
       kdloc,
-      nama,
+      keyword,
       ao,
       kolek,
       hari,
