@@ -41,6 +41,8 @@ const getTunggakan = async (req, res) => {
       produk: produkArray
     });
 
+    // console.log(recordset[0]);
+
     // const test = recordset.find((x) => x.nokontrak === '4150100063');
 
     // console.log(test);
