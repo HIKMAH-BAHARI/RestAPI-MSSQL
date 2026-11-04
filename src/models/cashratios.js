@@ -1,59 +1,59 @@
 const dbPool = require('../config/databases');
 
 const COLUMN_LIMITS = {
-    'M_NERACA01': 10,
-    'M_NERACA02': 10,
-    'M_NERACA03': 12
+  M_NERACA01: 10,
+  M_NERACA02: 10,
+  M_NERACA03: 12
 };
 
 const getTableAndColumn = (hari) => {
-    if (hari <= 10) {
-        return {
-            tableName: 'M_NERACA01',
-            column: `tgl${hari.toString().padStart(2, '0')}`
-        };
-    } else if (hari <= 20) {
-        return {
-            tableName: 'M_NERACA02',
-            column: `tgl${(hari - 10).toString().padStart(2, '0')}`
-        };
-    }
+  if (hari <= 10) {
     return {
-        tableName: 'M_NERACA03',
-        column: `tgl${(hari - 20).toString().padStart(2, '0')}`
+      tableName: 'M_NERACA01',
+      column: `tgl${hari.toString().padStart(2, '0')}`
     };
+  } else if (hari <= 20) {
+    return {
+      tableName: 'M_NERACA02',
+      column: `tgl${(hari - 10).toString().padStart(2, '0')}`
+    };
+  }
+  return {
+    tableName: 'M_NERACA03',
+    column: `tgl${(hari - 20).toString().padStart(2, '0')}`
+  };
 };
 
 const validateColumn = (tableName, columnName) => {
-    const columnNumber = parseInt(columnName.replace('tgl', ''));
-    return columnNumber <= COLUMN_LIMITS[tableName];
+  const columnNumber = parseInt(columnName.replace('tgl', ''));
+  return columnNumber <= COLUMN_LIMITS[tableName];
 };
 
 const cashRatio = async (hari, bulan, tahun) => {
-    const day = parseInt(hari);
-    const month = parseInt(bulan);
-    const year = parseInt(tahun);
-    
-    if (isNaN(day) || day < 1 || day > 31) {
-        throw new Error(`Invalid date: ${hari}. Please enter a date between 1-31`);
-    }
-    if (isNaN(year) || year <1 || year > 9999) {
-        throw new Error(`Invalid year: ${tahun}.  Please enter a valid years `); 
-    }
-    if (isNaN(month) || month <1 || month > 9999) {
-        throw new Error(`Invalid year: ${formattedMonth}.  Please enter a valid month `); 
-    }
+  const day = parseInt(hari);
+  const month = parseInt(bulan);
+  const year = parseInt(tahun);
 
-    const { tableName, column } = getTableAndColumn(day);
+  if (isNaN(day) || day < 1 || day > 31) {
+    throw new Error(`Invalid date: ${hari}. Please enter a date between 1-31`);
+  }
+  if (isNaN(year) || year < 1 || year > 9999) {
+    throw new Error(`Invalid year: ${tahun}.  Please enter a valid years `);
+  }
+  if (isNaN(month) || month < 1 || month > 9999) {
+    throw new Error(`Invalid year: ${formattedMonth}.  Please enter a valid month `);
+  }
 
-    if (!validateColumn(tableName, column)) {
-        throw new Error(`Column ${column} is not available in table ${tableName}`);
-    }
+  const { tableName, column } = getTableAndColumn(day);
 
-    const formattedMonth = month.toString().padStart(2, '0');
+  if (!validateColumn(tableName, column)) {
+    throw new Error(`Column ${column} is not available in table ${tableName}`);
+  }
 
-    const SQLQuery = `
-        SELECT          
+  const formattedMonth = month.toString().padStart(2, '0');
+
+  const SQLQuery = `
+        SELECT
                 (SELECT
                 SUM(${column})
                 FROM ${tableName}
@@ -62,10 +62,10 @@ const cashRatio = async (hari, bulan, tahun) => {
                 nosbb in (1011010, 1012010, 1012020, 1013010, 1013020, 1014010, 1051010, 1051020, 1051030, 1051040, 1051050, 1051060, 1051070, 1052010, 1052020, 1052030, 1101010,
                             1101020, 1101030, 1101040, 1101050, 1101060, 1101070, 1101080, 1101090, 1102010, 1102020, 1102030, 1102040, 1102050, 1102060, 1102070, 1102080, 1102090,
                             1103010, 1103020, 1103030, 1103040,1103050, 1104010, 1104020, 1104030, 1104040, 1104050, 1104060, 1104070, 1104080, 1104090, 1104100, 1104110, 1104120,
-                            1104130, 1104140, 1104150, 1105010, 1105020, 1105030, 1105040, 1105090, 1106010, 1106020, 1103060, 1105050,1104160,1104170,1051080,1104180)) as likuid,      
-    
+                            1104130, 1104140, 1104150, 1105010, 1105020, 1105030, 1105040, 1105090, 1106010, 1106020, 1103060, 1105050,1104160,1104170,1051080,1104180, 1051090)) as likuid,
+
                 (SELECT SUM(${column})
-                FROM ${tableName} 
+                FROM ${tableName}
                 WHERE thn='${tahun}' AND
                 bln = '${formattedMonth}'
                 AND nosbb IN ('2511010','3111040','2511020')) as pengurang,
@@ -73,15 +73,15 @@ const cashRatio = async (hari, bulan, tahun) => {
                 (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (2111010, 2111030, 2111040, 2111050, 2111060, 2111070, 2111080, 2111090, 2112010, 2112020, 2112030, 2112040, 2112050, 2112060, 2112070, 2112080, 2112090,
                                 2119990, 2211010, 2211020, 2211030, 2211040, 2211050, 2211060, 2512010, 2512030, 2512060, 2512120, 2711010, 2712010, 2714010, 2715010, 3111010, 3111020,
-                                3111030, 3111050, 3111060, 3151010, 3151030, 3151060, 3151120, 3152010, 3152030, 3152060, 3152120, 3111080)) as pembagi,
+                                3111030, 3111050, 3111060, 3151010, 3151030, 3151060, 3151120, 3152010, 3152030, 3152060, 3152120, 3111080, 2113010)) as pembagi,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (1010000,1011010,1012010,1012020,1013010,1013020,1014010,1050000,1051010,1051020,1051030,
                             1051040,1051050,1051060,1051070,1052010,1052020,1052030,1100000,1101010,1101020,1101030,
                             1101040,1101050,1101060,1101070,1101080,1101090,1102000,1102010,1102020,1102030,1102040,
@@ -104,43 +104,43 @@ const cashRatio = async (hari, bulan, tahun) => {
                 (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (2210000,2211010,2211020,2211030,2211040,2211050,2211060,3110000,3111010,3111020,3111030,3111050,3111060,3111070)) as tab_nonbank,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (2511010, 2511020, 3111040)) as tab_bank,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (3150000,3151010,3151030,3151060,3151120,3151210,3151310,3152010,3152030,3152060,3152120,3152210,3152310)) as dep_nonbank,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (2512010, 2512030, 2512060, 2512120)) as dep_bank,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (2513010, 2513020, 2513030, 2513040, 2513050, 2513060, 2513070, 2514010)) as linkage,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (1211010, 1211020, 1215010, 1215020, 1261010, 1271010, 1271020, 1281010, 1291010, 1291020, 1295010, 1295020)) as pembiayaan,
 
                 (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (1050000,1051010,1051020,1051030,1051040,1051050,1051060,1051070,1052010,1052020,1052030,
                             1100000,1101010,1101020,1101030,1101040,1101050,1101060,1101070,1101080,1101090,1102000,
                             1102010,1102020,1102030,1102040,1102050,1102060,1102070,1102080,1102090,1103010,1103020,
@@ -151,21 +151,21 @@ const cashRatio = async (hari, bulan, tahun) => {
                 (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (1110000,1111010,1111020,1111030,1111040,1111050,1111060,1111070,1111080,1112010,1112020,1112030,1113010,
                             1113020,1113030,1113040,1113050,1113060,1113070,1113080,1113090,1114010,1114020,1114030,1114040,1114050,
                             1114060,1114070,1114080,1114090,1114100,1114110,1114120)) as deposito,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (5100000,5101010,5110000,5111010,5150000,5151010,5210000,5211010,5310000,5311010,5410000,5411010,5411020,5510000,5511010,5520000,5521010)) as ekuitas,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (6110000,6111010,6111020,6111030,6111040,6111050,6111060,6111070,6111080,6111090,6112010,6112020,6112030,6113010,
                             6113020,6113030,6113040,6113050,6113060,6114020,6114030,6114040,6114050,6114060,6114070,6120000,6121010,6122010,
                             6123010,6130000,6131010,6132010,6133010,6140000,6141010,6141020,6142010,6210000,6211010,6212010,6213010,6214010,
@@ -176,13 +176,13 @@ const cashRatio = async (hari, bulan, tahun) => {
                 (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (7110000,7111010,7120000,7121010,7121020,7121030,7121040,7130000,7131010,7131020,7210000,7211010,7220000,7221010,7230000,7231010)) as bybagihsl,
 
                 (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (8110000,8111010,8111020,8111030,8111040,8111050,8111060,8111070,8111080,8111090,8111100,8111110,8111120,8111130,8111140,8111150,
                             8111160,8111170,8112010,8112020,8112030,8112040,8113010,8117010,8119990,8210000,8211010,8211020,8212010,8220000,8221010,8222010,
                             8230000,8231010,8231020,8231090,8240000,8241010,8243010,8245010,8310000,8311010,8311110,8311120,8311130,8311140,8311150,8311160,
@@ -192,33 +192,33 @@ const cashRatio = async (hari, bulan, tahun) => {
                             8590020,8590030,8599990,9110000,9111010,9150000,9151010,9190000,9190010,9199980,9199990,9510000,9511010,9520000,9521010,9540000,
                             9541010,9550000,9551010,9560000,9561010,9561020)) as byops,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (5520000,5521010)) as lbbersih,
 
-                (SELECT SUM(${column}) 
+                (SELECT SUM(${column})
                 FROM ${tableName}
                 WHERE thn='${tahun}' AND
-                bln = '${formattedMonth}' AND 
+                bln = '${formattedMonth}' AND
                 nosbb in (9810000,9811010,9910000,9911010,5520000,5521010)) as lbbfzakat
     `;
 
-    try {
-        const pool = await dbPool.connect();
-        const result = await pool.request().query(SQLQuery);
+  try {
+    const pool = await dbPool.connect();
+    const result = await pool.request().query(SQLQuery);
 
     return result.recordset;
-    } catch (error) {
-        throw new Error(`Failed to fetch cash ratio: ${error.message}`);
-    }
+  } catch (error) {
+    throw new Error(`Failed to fetch cash ratio: ${error.message}`);
+  }
 };
 
 module.exports = {
-    cashRatio,
-    _test: {
-        validateColumn,
-        getTableAndColumn
-    }
+  cashRatio,
+  _test: {
+    validateColumn,
+    getTableAndColumn
+  }
 };
