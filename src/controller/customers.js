@@ -2,7 +2,7 @@ const CustomerModel = require('../models/customers');
 
 const getAllCustomers = async (req, res) => {
   try {
-    const { recordset } = await CustomerModel.getAllCustomers();
+    const { recordset } = await CustomerModel.getAllCustomers(req.reportPool);
 
     res.json({
       data: recordset,
@@ -17,7 +17,7 @@ const getAllCustomers = async (req, res) => {
 
 const ViewOs = async (req, res) => {
   try {
-    const { recordset } = await CustomerModel.ViewOs();
+    const { recordset } = await CustomerModel.ViewOs(req.reportPool);
 
     res.json({
       data: recordset,
@@ -33,7 +33,7 @@ const ViewOs = async (req, res) => {
 const ViewOsByKdloc = async (req, res) => {
   try {
     const kdlocId = req.params.kdlocId;
-    const kdloc = await CustomerModel.ViewOsByKdloc(kdlocId);
+    const kdloc = await CustomerModel.ViewOsByKdloc(kdlocId, req.reportPool);
     
     res.json({
       message: 'GET kdloc success',
@@ -50,10 +50,10 @@ const ViewOsByKdloc = async (req, res) => {
 
 const searchCostomers = async (req, res) => {
   const { body } = req;
-  const customer = await CustomerModel.searchCostomers(body);
+  const customer = await CustomerModel.searchCostomers(body, req.reportPool);
 
   try {
-    await CustomerModel.searchCostomers(body);
+    await CustomerModel.searchCostomers(body, req.reportPool);
     res.status(201).json({
       message: 'Pencarian data sukses',
       data: customer,
@@ -69,7 +69,7 @@ const searchCostomers = async (req, res) => {
 const getAllArrears = async (req, res) => {
   try {
     const dateId = req.query.tanggal;
-    const date = await CustomerModel.getAllArrears(dateId);
+    const date = await CustomerModel.getAllArrears(dateId, req.reportPool);
     
     
     if (!date === 0) {
@@ -95,7 +95,7 @@ const getAllRealisasi = async (req, res) => {
   try {
     const dateStart = req.query.datestart;
     const dateEnd = req.query.dateend;
-    const dated = await CustomerModel.getAllRealisasi(dateStart, dateEnd);
+    const dated = await CustomerModel.getAllRealisasi(dateStart, dateEnd, req.reportPool);
     
     if (!dateStart || !dateEnd ) {
       return res.status(404).json({

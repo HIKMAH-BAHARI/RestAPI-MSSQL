@@ -1,14 +1,14 @@
 const dbPool = require('../config/databases');
 const mssql = require('mssql');
 
-const getAllCustomers = () => {
+const getAllCustomers = (pool = dbPool) => {
   const SQLQuery =
     "SELECT top 5 nocif, nama, nokontrak, kdprd, mdlawal FROM TOFLMB WHERE stsrec='A' ORDER BY nama";
 
-  return dbPool.query(SQLQuery);
+  return pool.query(SQLQuery);
 };
 
-const searchCostomers = (body) => {
+const searchCostomers = (body, pool = dbPool) => {
   const SQLQuery = `    SELECT TOP 5
                         TOFLMB.tgleff,
                         TOFLMB.nokontrak,
@@ -79,22 +79,22 @@ const searchCostomers = (body) => {
                           TOFLMB.tglakad DESC
                         `;
 
-  const request = dbPool.request();
+  const request = pool.request();
   request.input('nama', mssql.VarChar, `%${body.nama}%`);
 
   return request.query(SQLQuery).then((result) => result.recordset);
 };
 
-const ViewOs = () => {
+const ViewOs = (pool = dbPool) => {
   const SQLQuery = `SELECT SUM (TOFLMB.osmdlc) as totalos from TOFLMB
                     WHERE ( TOFLMB.stsrec in ('A', 'N') ) AND TOFLMB.ststrn = '*' AND
                         ( TOFLMB.pokpby NOT IN ('12', '30','18') )  AND
                           ( TOFLMB.kdloc >= '00' AND TOFLMB.kdloc <= '99' )  AND 	
                           ( TOFLMB.stsacc NOT IN('W','C'))`;
-  return dbPool.query(SQLQuery);
+  return pool.query(SQLQuery);
 };
 
-const ViewOsByKdloc = async (kdlocId) => {
+const ViewOsByKdloc = async (kdlocId, pool = dbPool) => {
   try {
     const SQLQuery = `
       SELECT SUM(TOFLMB.osmdlc) as totalos
@@ -107,7 +107,7 @@ const ViewOsByKdloc = async (kdlocId) => {
         TOFLMB.kdloc >= @kdlocId AND TOFLMB.kdloc <= @kdlocId
       )`;
 
-    const result = await dbPool.request().input('kdlocId', kdlocId).query(SQLQuery);
+    const result = await pool.request().input('kdlocId', kdlocId).query(SQLQuery);
 
     return result.recordset;
   } catch (error) {
@@ -115,7 +115,7 @@ const ViewOsByKdloc = async (kdlocId) => {
   }
 };
 
-const getAllArrears = async (dateId) => {
+const getAllArrears = async (dateId, pool = dbPool) => {
   try {
     const SQLQuery = `
       SELECT 
@@ -150,7 +150,7 @@ const getAllArrears = async (dateId) => {
 	      TOFLMB.acdrop
         ORDER BY CASE WHEN TOFLMB.kdprd = '27' THEN 1 ELSE 0 END`;
 
-    const request = dbPool.request();
+    const request = pool.request();
     request.input('dateId', dateId);
 
     const result = await request.query(SQLQuery);
@@ -160,7 +160,7 @@ const getAllArrears = async (dateId) => {
   }
 };
 
-const getAllRealisasi = async (dateStart, dateEnd) => {
+const getAllRealisasi = async (dateStart, dateEnd, pool = dbPool) => {
   try {
     const SQLQuery = `
     SELECT TOFTRNH.dracc,
@@ -198,7 +198,7 @@ const getAllRealisasi = async (dateStart, dateEnd) => {
     ORDER BY
       TOFLMB.kdaoh, TOFLMB.kdloc`;
 
-    const request = dbPool.request();
+    const request = pool.request();
     request.input('dateStart', dateStart);
     request.input('dateEnd', dateEnd);
 

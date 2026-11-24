@@ -2,7 +2,7 @@ const dbPool = require('../config/databases');
 const mssql = require('mssql');
 
 
-const searchSertifs = (body) => {
+const searchSertifs = (body, pool = dbPool) => {
   const SQLQuery = `
     WITH RankedTOFRS AS (
     SELECT
@@ -92,7 +92,7 @@ ORDER BY
     TOFLMB.tglakad DESC;
   `;
 
-  const request = dbPool.request();
+  const request = pool.request();
   request.input('nama', mssql.VarChar, `%${body.nama || ''}%`);
   request.input('date', body.date ? body.date : null);
 

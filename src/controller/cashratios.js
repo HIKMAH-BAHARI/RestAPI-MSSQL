@@ -16,7 +16,7 @@ const cashRatio = async (req, res) => {
     }
 
     try {
-        const Crdata = await cRModel.cashRatio(hari, bulan, tahun)
+        const Crdata = await cRModel.cashRatio(hari, bulan, tahun, req.reportPool)
         res.json({
             messagge: 'GET data success',
             data: Crdata,

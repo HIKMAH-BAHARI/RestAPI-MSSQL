@@ -3,7 +3,7 @@ const CollModel = require('../models/colls');
 const getAllColl = async (req, res) => {
   try {
     const generateColl = req.query.kdcoll;
-    const coll = await CollModel.getAllColl(generateColl);
+    const coll = await CollModel.getAllColl(generateColl, req.reportPool);
 
     if (!coll.length === 0) {
       return res.status(404).json({
@@ -25,7 +25,7 @@ const getAllColl = async (req, res) => {
 
 const getOsColl = async (req, res) => {
   try {
-    const { recordset } = await CollModel.getOsColl();
+    const { recordset } = await CollModel.getOsColl(req.reportPool);
 
     res.json({
       message: 'GET OS Coll 2 success',
@@ -41,7 +41,7 @@ const getOsColl = async (req, res) => {
 
 const getNpf = async ( req, res) => {
   try {
-    const { recordset } = await CollModel.getNpf()
+    const { recordset } = await CollModel.getNpf(req.reportPool)
 
     res.json({
       message: 'Get NPF success',
@@ -59,7 +59,7 @@ const getNpf = async ( req, res) => {
 
 const getNpfLoc = async (req, res) => {
   try {
-    const { recordset } = await CollModel.getNpfLoc()
+    const { recordset } = await CollModel.getNpfLoc(req.reportPool)
 
     res.json({
       message: 'GET NPF by Loc success',

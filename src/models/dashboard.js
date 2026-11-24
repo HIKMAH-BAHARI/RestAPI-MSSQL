@@ -1,6 +1,6 @@
 const dbPool = require('../config/databases');
 
-const summary = async () => {
+const summary = async (pool = dbPool) => {
   const SQLQuery = `
     SELECT
         kdloc,
@@ -35,7 +35,7 @@ const summary = async () => {
         kdloc
   `;
 
-  const result = await dbPool.request().query(SQLQuery);
+  const result = await pool.request().query(SQLQuery);
 
   const rows = result.recordset;
 

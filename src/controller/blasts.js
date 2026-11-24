@@ -2,7 +2,7 @@ const BlastsModel = require('../models/blasts');
 
 const getBirthdays = async (req, res) => {
     try {
-        const { recordset } = await BlastsModel.getBirthdays();
+        const { recordset } = await BlastsModel.getBirthdays(req.reportPool);
 
         res.json({
             data: recordset,

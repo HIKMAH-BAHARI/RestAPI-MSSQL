@@ -4,7 +4,7 @@ const productMapping = require('../helpers/productMapping');
 
 // console.log('MODEL TUNGGAKAN TERLOAD');
 
-const getTunggakan = async (params) => {
+const getTunggakan = async (params, pool = dbPool, reportDate = null) => {
   let { kdloc, keyword, ao, kolek, hari, tanggal, produk } = params;
   //   let filterKdloc = '';
 
@@ -43,6 +43,11 @@ const getTunggakan = async (params) => {
 
   //QUERY LISTUNG
   const SQLQuery = `
+  DECLARE @asOf DATETIME = COALESCE(@reportDate, GETDATE());
+  DECLARE @reportYear INT = YEAR(@asOf);
+  DECLARE @reportMonth INT = MONTH(@asOf);
+  DECLARE @reportYearMonth VARCHAR(6) = CONVERT(VARCHAR(6), @asOf, 112);
+
   SELECT
   F.nokontrak,
   F.nama,
@@ -81,133 +86,14 @@ const getTunggakan = async (params) => {
     0
   ) AS restrukturisasi_ke,
 
-  ISNULL(
-    (
-      SELECT SUM(ISNULL(R.tagmdl, 0))
-      FROM TOFRS R
-      WHERE
-        R.nokontrak = F.nokontrak
-        AND R.thn = YEAR(GETDATE())
-        AND R.bln = MONTH(GETDATE())
-    ),
-    0
-  ) AS tagpokok,
-
-  ISNULL(
-    (
-      SELECT SUM(ISNULL(R.tagmgn, 0))
-      FROM TOFRS R
-      WHERE
-        R.nokontrak = F.nokontrak
-        AND R.thn = YEAR(GETDATE())
-        AND R.bln = MONTH(GETDATE())
-    ),
-    0
-  ) AS tagbunga,
-
-  ISNULL(
-    (
-      SELECT SUM(ISNULL(R.byrmdl, 0))
-      FROM TOFRS R
-      WHERE
-        R.nokontrak = F.nokontrak
-        AND R.thn = YEAR(GETDATE())
-        AND R.bln = MONTH(GETDATE())
-    ),
-    0
-  ) AS byrpokok,
-
-  ISNULL(
-    (
-      SELECT SUM(ISNULL(R.byrmgn, 0))
-      FROM TOFRS R
-      WHERE
-        R.nokontrak = F.nokontrak
-        AND R.thn = YEAR(GETDATE())
-        AND R.bln = MONTH(GETDATE())
-    ),
-    0
-  ) AS byrbunga,
-
-  (
-    ISNULL(
-      (
-        SELECT SUM(ISNULL(R.tagmdl, 0))
-        FROM TOFRS R
-        WHERE
-          R.nokontrak = F.nokontrak
-          AND R.thn = YEAR(GETDATE())
-          AND R.bln = MONTH(GETDATE())
-      ),
-      0
-    )
-    + ISNULL(
-      (
-        SELECT SUM(ISNULL(R.tagmgn, 0))
-        FROM TOFRS R
-        WHERE
-          R.nokontrak = F.nokontrak
-          AND R.thn = YEAR(GETDATE())
-          AND R.bln = MONTH(GETDATE())
-      ),
-      0
-    )
-  ) AS total_target_bulan,
-
-  (
-    ISNULL(
-      (
-        SELECT SUM(ISNULL(R.byrmdl, 0))
-        FROM TOFRS R
-        WHERE
-          R.nokontrak = F.nokontrak
-          AND R.thn = YEAR(GETDATE())
-          AND R.bln = MONTH(GETDATE())
-      ),
-      0
-    )
-    + ISNULL(
-      (
-        SELECT SUM(ISNULL(R.byrmgn, 0))
-        FROM TOFRS R
-        WHERE
-          R.nokontrak = F.nokontrak
-          AND R.thn = YEAR(GETDATE())
-          AND R.bln = MONTH(GETDATE())
-      ),
-      0
-    )
-  ) AS total_bayar_bulan,
-
-  ISNULL(
-  (
-      SELECT TOP (1)
-          ISNULL(R.tagmdl,0)
-          + ISNULL(R.tagmgn,0)
-      FROM TOFRS R
-      WHERE
-          R.nokontrak = F.nokontrak
-          AND R.stsbyr = ''
-      ORDER BY
-          R.tgltagih
-  ),
-  0
-  ) AS angs_bulan,
-
-  ISNULL(
-    (
-      SELECT SUM(
-        ISNULL(R.tagmdl, 0)
-        + ISNULL(R.tagmgn, 0)
-        + ISNULL(R.tagdnd, 0)
-      )
-      FROM TOFRS R
-      WHERE
-        R.nokontrak = F.nokontrak
-        AND LEFT(R.tgltagih, 6) = CONVERT(VARCHAR(6), GETDATE(), 112)
-    ),
-    0
-  ) AS target_bulan,
+  ISNULL(T.tagpokok, 0) AS tagpokok,
+  ISNULL(T.tagbunga, 0) AS tagbunga,
+  ISNULL(T.byrpokok, 0) AS byrpokok,
+  ISNULL(T.byrbunga, 0) AS byrbunga,
+  ISNULL(T.tagpokok, 0) + ISNULL(T.tagbunga, 0) AS total_target_bulan,
+  ISNULL(T.byrpokok, 0) + ISNULL(T.byrbunga, 0) AS total_bayar_bulan,
+  ISNULL(N.angs_bulan, 0) AS angs_bulan,
+  ISNULL(T.target_bulan, 0) AS target_bulan,
 
   (F.osmdlc + F.osmgnc) AS sisa_tag,
   F.osmdlc AS total_os,
@@ -237,6 +123,31 @@ LEFT JOIN AO A
 
 LEFT JOIN SETUPLOAN S
   ON F.kdprd = S.kdprd
+
+OUTER APPLY (
+  SELECT
+    SUM(CASE WHEN R.thn = @reportYear AND R.bln = @reportMonth THEN ISNULL(R.tagmdl, 0) END) AS tagpokok,
+    SUM(CASE WHEN R.thn = @reportYear AND R.bln = @reportMonth THEN ISNULL(R.tagmgn, 0) END) AS tagbunga,
+    SUM(CASE WHEN R.thn = @reportYear AND R.bln = @reportMonth THEN ISNULL(R.byrmdl, 0) END) AS byrpokok,
+    SUM(CASE WHEN R.thn = @reportYear AND R.bln = @reportMonth THEN ISNULL(R.byrmgn, 0) END) AS byrbunga,
+    SUM(CASE WHEN LEFT(R.tgltagih, 6) = @reportYearMonth
+      THEN ISNULL(R.tagmdl, 0) + ISNULL(R.tagmgn, 0) + ISNULL(R.tagdnd, 0)
+    END) AS target_bulan
+  FROM TOFRS R
+  WHERE R.nokontrak = F.nokontrak
+    AND (
+      (R.thn = @reportYear AND R.bln = @reportMonth)
+      OR LEFT(R.tgltagih, 6) = @reportYearMonth
+    )
+) T
+
+OUTER APPLY (
+  SELECT TOP (1) ISNULL(R.tagmdl, 0) + ISNULL(R.tagmgn, 0) AS angs_bulan
+  FROM TOFRS R
+  WHERE R.nokontrak = F.nokontrak
+    AND R.stsbyr = ''
+  ORDER BY R.tgltagih
+) N
 
 WHERE
   (
@@ -289,7 +200,7 @@ ORDER BY
   F.nama;
                       `;
 
-  const request = dbPool.request();
+  const request = pool.request().input('reportDate', mssql.Date, reportDate);
 
   request.input('kdloc', mssql.VarChar, kdloc);
   request.input('keyword', mssql.VarChar, keyword || '');
@@ -310,7 +221,7 @@ ORDER BY
   return request.query(SQLQuery);
 };
 
-const getHeaderTagihan = async (nokontrak) => {
+const getHeaderTagihan = async (nokontrak, pool = dbPool) => {
   const SQLQuery = `
     SELECT
       F.nokontrak,
@@ -336,14 +247,14 @@ const getHeaderTagihan = async (nokontrak) => {
       F.nokontrak=@nokontrak
   `;
 
-  const request = dbPool.request();
+  const request = pool.request();
 
   request.input('nokontrak', mssql.VarChar, nokontrak);
 
   return request.query(SQLQuery);
 };
 
-const getDetailTagihan = async (nokontrak) => {
+const getDetailTagihan = async (nokontrak, pool = dbPool) => {
   const SQLQuery = `
     SELECT
       tgl,
@@ -370,20 +281,20 @@ const getDetailTagihan = async (nokontrak) => {
     ORDER BY tgltagih
   `;
 
-  const request = dbPool.request();
+  const request = pool.request();
 
   request.input('nokontrak', mssql.VarChar, nokontrak);
 
   return request.query(SQLQuery);
 };
 
-const getServerDate = async () => {
-  const request = dbPool.request();
+const getServerDate = async (pool = dbPool, reportDate = null) => {
+  const request = pool.request().input('reportDate', mssql.Date, reportDate);
 
   return request.query(`
     SELECT
-    GETDATE() AS serverDate,
-    FORMAT(GETDATE(),'MMMM yyyy','id-ID') AS periode;
+    COALESCE(@reportDate, GETDATE()) AS serverDate,
+    FORMAT(COALESCE(@reportDate, GETDATE()),'MMMM yyyy','id-ID') AS periode;
   `);
 };
 

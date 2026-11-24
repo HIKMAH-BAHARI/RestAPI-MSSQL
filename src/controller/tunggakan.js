@@ -39,7 +39,7 @@ const getTunggakan = async (req, res) => {
       hari,
       tanggal,
       produk: produkArray
-    });
+    }, req.reportPool, req.reportDate);
 
     // console.log(recordset[0]);
 
@@ -65,11 +65,20 @@ const getTunggakan = async (req, res) => {
     // console.log('>>>>>>>>>>>>>>>>>>>');
     // console.timeEnd('QUERY');
   } catch (error) {
-    console.log(error);
+    console.error('Gagal mengambil daftar tunggakan:', {
+      period: req.query.period || 'current',
+      kdloc: req.query.kdloc,
+      code: error.code,
+      number: error.number,
+      message: error.message
+    });
+
+    if (error.code === 'ETIMEOUT') {
+      return res.status(504).json({ message: 'SQL Server tidak selesai memuat daftar tunggakan dalam batas waktu.' });
+    }
 
     res.status(500).json({
-      message: 'Server Error',
-      serverMessage: error.message
+      message: 'Gagal mengambil daftar tunggakan. Periksa log backend untuk penyebab SQL Server.'
     });
   }
 };
@@ -97,9 +106,9 @@ const exportDetailTagihan = async (req, res) => {
   try {
     const { nokontrak } = req.params;
 
-    const headerResult = await TunggakanModel.getHeaderTagihan(nokontrak);
-    const detailResult = await TunggakanModel.getDetailTagihan(nokontrak);
-    const serverDateResult = await TunggakanModel.getServerDate();
+    const headerResult = await TunggakanModel.getHeaderTagihan(nokontrak, req.reportPool);
+    const detailResult = await TunggakanModel.getDetailTagihan(nokontrak, req.reportPool);
+    const serverDateResult = await TunggakanModel.getServerDate(req.reportPool, req.reportDate);
 
     const serverDate = serverDateResult.recordset[0].serverDate;
 

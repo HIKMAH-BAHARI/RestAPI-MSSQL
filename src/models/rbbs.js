@@ -1,10 +1,10 @@
 const dbPool = require('../config/databaseUser');
 const mssql = require('mssql');
 
-const getAllRbb = () => {
+const getAllRbb = (pool = dbPool) => {
     const SQLQuery = `select keterangan, rbb from tb_lapm`;
   
-    return dbPool.query(SQLQuery);
+    return pool.query(SQLQuery);
   };
 
 module.exports = {

@@ -2,10 +2,10 @@ const SertifModel = require('../models/sertifs');
 
 const searchSertifs = async (req, res) => {
   const { body } = req;
-  const sertif = await SertifModel.searchSertifs(body);
+  const sertif = await SertifModel.searchSertifs(body, req.reportPool);
 
   try {
-    await SertifModel.searchSertifs(body);
+    await SertifModel.searchSertifs(body, req.reportPool);
     res.status(201).json({
       message: 'Pencarian data sukses',
       data: sertif,

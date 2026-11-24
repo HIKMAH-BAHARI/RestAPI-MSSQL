@@ -2,7 +2,7 @@ const DashboardModel = require('../models/dashboard');
 
 const summary = async (req, res) => {
   try {
-    const dashboard = await DashboardModel.summary();
+    const dashboard = await DashboardModel.summary(req.reportPool);
 
     res.json({
       success: true,

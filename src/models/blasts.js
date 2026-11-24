@@ -1,7 +1,7 @@
 const dbPool =  require('../config/databases')
 
 
-const getBirthdays = () => {
+const getBirthdays = (pool = dbPool) => {
     const SQLQuery = `SELECT 
                             nm, 
                             hp, 
@@ -12,7 +12,7 @@ const getBirthdays = () => {
                         AND SUBSTRING(CONVERT(VARCHAR(8), tgllhr, 112), 7, 2) = RIGHT('0' + CAST(DAY(GETDATE()) AS VARCHAR(2)), 2)
                         AND hp <> '' and nm='TRI YULI YANTO'`
     
-        return dbPool.query(SQLQuery);
+        return pool.query(SQLQuery);
     
         }
     

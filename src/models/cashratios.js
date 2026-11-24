@@ -29,7 +29,7 @@ const validateColumn = (tableName, columnName) => {
   return columnNumber <= COLUMN_LIMITS[tableName];
 };
 
-const cashRatio = async (hari, bulan, tahun) => {
+const cashRatio = async (hari, bulan, tahun, reportPool = dbPool) => {
   const day = parseInt(hari);
   const month = parseInt(bulan);
   const year = parseInt(tahun);
@@ -206,7 +206,7 @@ const cashRatio = async (hari, bulan, tahun) => {
     `;
 
   try {
-    const pool = await dbPool.connect();
+    const pool = await reportPool.connect();
     const result = await pool.request().query(SQLQuery);
 
     return result.recordset;

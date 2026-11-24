@@ -1,3 +1,4 @@
+const reportDatabase = require('../middleware/reportDatabase');
 const express = require('express');
 
 const CollController = require('../controller/colls');
@@ -8,6 +9,8 @@ const router = express.Router();
 router.use(authenticateToken);
 
 //Read - GET Nasabah Coll 2
+router.use(reportDatabase);
+
 router.get('/', CollController.getAllColl);
 
 //Read - GET OS Total Coll

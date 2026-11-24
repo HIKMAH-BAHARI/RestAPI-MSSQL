@@ -1,3 +1,4 @@
+const reportDatabase = require('../middleware/reportDatabase');
 const express = require('express');
 const CustomerController = require('../controller/customers');
 const router = express.Router();
@@ -8,6 +9,8 @@ const authenticateToken =require('../middleware/authenticateToken')
 router.use(authenticateToken); // untuk mengaktifkan semua authenticateToken
 
 //GET - OS Pembiayaan
+router.use(reportDatabase);
+
 router.get('/os', CustomerController.ViewOs);
 //Read - POST
 router.post('/', CustomerController.searchCostomers);

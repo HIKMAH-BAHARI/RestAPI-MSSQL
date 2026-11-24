@@ -2,7 +2,7 @@ const RbbModel = require('../models/rbbs');
 
 const getAllRbb = async (req, res) => {
   try {
-    const { recordset } = await RbbModel.getAllRbb();
+    const { recordset } = await RbbModel.getAllRbb(req.reportPool);
 
     res.json({
       data: recordset,

@@ -1,6 +1,6 @@
 const dbPool = require('../config/databases');
 
-const getAllColl = async (generateColl) => {
+const getAllColl = async (generateColl, pool = dbPool) => {
   try {
     const SQLQuery = `  SELECT TOFLMB.nokontrak,   
     TOFLMB.nocif,   
@@ -33,7 +33,7 @@ const getAllColl = async (generateColl) => {
       TOFLMB.stsacc NOT IN ('W','C') AND stsrest <> 'Y'
   ORDER BY CASE WHEN TOFLMB.kdprd = '27' THEN 1 ELSE 0 END 
      `;
-     const request = dbPool.request();
+     const request = pool.request();
      request.input('generateColl', generateColl)
 
      const result = await request.query(SQLQuery);
@@ -43,15 +43,15 @@ const getAllColl = async (generateColl) => {
   }
 };
 
-const getOsColl = () => {
+const getOsColl = (pool = dbPool) => {
   const SQLQuery = `  SELECT TOFLMB.kdloc, TOFLMB.colbaru, SUM(osmdlc) AS tot_osmdlc, Count(*) AS tot_rec FROM TOFLMB 
 		WHERE ( stsrec IN ('A','N')) AND pokpby NOT IN ('12','30','18') AND stsacc NOT IN ('W','C') AND ststrn = '*' 
 		GROUP BY TOFLMB.kdloc,TOFLMB.colbaru ORDER BY TOFLMB.kdloc ASC, TOFLMB.colbaru ASC	`;
 
-  return dbPool.query(SQLQuery);
+  return pool.query(SQLQuery);
 };
 
-const getNpf = () => {
+const getNpf = (pool = dbPool) => {
   const SQLQuery =` SELECT 
   SUM(CASE WHEN TOFLMB.colbaru = '3' THEN TOFLMB.osmdlc ELSE 0 END) AS col_3,
   SUM(CASE WHEN TOFLMB.colbaru = '4' THEN TOFLMB.osmdlc ELSE 0 END) AS col_4,
@@ -65,10 +65,10 @@ WHERE
   TOFLMB.stsacc NOT IN('W', 'C') AND
   TOFLMB.colbaru IN ('3', '4', '5')`;
 
-  return dbPool.query(SQLQuery)
+  return pool.query(SQLQuery)
   }
 
-const getNpfLoc = () => {
+const getNpfLoc = (pool = dbPool) => {
   const SQLQuery =` SELECT 
   SUM(CASE WHEN TOFLMB.colbaru IN ('3','4','5') AND TOFLMB.kdloc='01' THEN TOFLMB.osmdlc ELSE 0 END) AS kdloc_01,
   SUM(CASE WHEN TOFLMB.colbaru IN ('3','4','5') AND TOFLMB.kdloc='02' THEN TOFLMB.osmdlc ELSE 0 END) AS kdloc_02,
@@ -82,7 +82,7 @@ WHERE
   TOFLMB.stsacc NOT IN('W', 'C') AND
   TOFLMB.colbaru IN ('3', '4', '5')`;
 
-  return dbPool.query(SQLQuery)
+  return pool.query(SQLQuery)
 }
 
 module.exports = {
