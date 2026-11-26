@@ -70,6 +70,7 @@ const getTunggakan = async (params, pool = dbPool, reportDate = null) => {
   F.osmgnc,
   F.angsmdl,
   F.angsmgn,
+  TB.sahirrp,
   F.tgkmdl AS tunggakan_pokok,
   F.tgkmgn AS tunggakan_margin,
   S.singkat AS nama_produk,
@@ -117,6 +118,9 @@ LEFT JOIN mCIF C
 
 LEFT JOIN MCIFJOB J
   ON F.nocif = J.nocif
+
+LEFT JOIN TOFTABC TB
+ON f.acdrop = TB.notab
 
 LEFT JOIN AO A
   ON F.kdaoh = A.kdao

@@ -1,4 +1,18 @@
-require('dotenv').config();
+const path = require('node:path');
+const envPath = path.resolve(__dirname, '..', '.env');
+const envResult = require('dotenv').config({ path: envPath });
+
+const snapshotDatabase = process.env.DB_NAME_TEMP?.trim();
+if (!snapshotDatabase || snapshotDatabase.toUpperCase() === 'XXX') {
+  const fileSnapshotDatabase = envResult.parsed?.DB_NAME_TEMP?.trim();
+  if (fileSnapshotDatabase && fileSnapshotDatabase.toUpperCase() !== 'XXX') {
+    console.warn('DB_NAME_TEMP dari environment proses menimpa konfigurasi .env backend.');
+  } else {
+    console.warn('DB_NAME_TEMP belum dikonfigurasi. File .env backend:', envPath);
+  }
+} else {
+  console.log('DB_NAME_TEMP sudah dibaca oleh backend.');
+}
 const PORT = process.env.PORT || 5000;
 const express = require('express');
 const compression = require('compression');
