@@ -59,7 +59,7 @@ sudo pm2 restart apibahari --update-env
 sudo pm2 logs apibahari --lines 50 --nostream
 ```
 
-Pastikan akun admin `hikbahari1993@gmail.com` tersedia. Pertahankan `SECRET_KEY` untuk
+Pastikan akun admin `hikbahari1993@gmail.com` dan `itdev@hikmahbahari.com` tersedia. Pertahankan `SECRET_KEY` untuk
 autentikasi yang sudah ada, lalu isi `LISTUNG_SECRET_KEY` dengan secret acak terpisah minimal
 32 byte. Admin harus login ulang setelah konfigurasi ini aktif. Backend produksi menggunakan
 HTTPS dengan sertifikat `key.pem` dan `combined.pem`.

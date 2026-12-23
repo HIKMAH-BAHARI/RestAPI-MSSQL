@@ -1,7 +1,9 @@
 const jwt = require('jsonwebtoken');
 
+const adminEmails = ['hikbahari1993@gmail.com', 'itdev@hikmahbahari.com'];
+
 function getUserRole(email) {
-  return typeof email === 'string' && email.trim().toLowerCase() === 'hikbahari1993@gmail.com'
+  return typeof email === 'string' && adminEmails.includes(email.trim().toLowerCase())
     ? 'admin'
     : 'user';
 }
