@@ -37,11 +37,6 @@ const listungRoutes = require('./routes/listung');
 const app = express();
 app.use(compression());
 
-const options = {
-  key: fs.readFileSync('./key.pem'),
-  cert: fs.readFileSync('./combined.pem')
-};
-
 app.use(express.urlencoded({ extended: true }));
 app.use(
   cors({
@@ -81,12 +76,14 @@ app.use((err, req, res, next) => {
   });
 });
 
-// AKTIFKAN KETIKA MAU DIHOSTING
+const httpsEnabled = process.env.HTTPS_ENABLED === 'true';
+const server = httpsEnabled
+  ? https.createServer({
+    key: fs.readFileSync(path.resolve(__dirname, '..', 'key.pem')),
+    cert: fs.readFileSync(path.resolve(__dirname, '..', 'combined.pem'))
+  }, app)
+  : app;
 
-// https.createServer(options, app).listen(PORT, () => {
-//   console.log(`Server listening on port ${PORT}`);
-// });
-
-app.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
+server.listen(PORT, () => {
+  console.log(`Server listening on port ${PORT} (${httpsEnabled ? 'HTTPS' : 'HTTP'})`);
 });
