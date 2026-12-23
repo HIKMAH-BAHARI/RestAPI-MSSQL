@@ -21,6 +21,7 @@ async function getJournal(dateStart, dateEnd, pool) {
       INNER JOIN TOFLMB F ON F.nokontrak = M.nokontrak
       WHERE M.tgltrn BETWEEN @dateStart AND @dateEnd
         AND F.kdloc BETWEEN '01' AND '03'
+        AND EXISTS (SELECT 1 FROM dbo.fn_restricted_laporan(F.stsrest))
       GROUP BY GROUPING SETS ((F.kdloc, F.kdaoh), (F.kdloc, F.kdaoh, M.tgltrn))
     `);
   return recordset;
