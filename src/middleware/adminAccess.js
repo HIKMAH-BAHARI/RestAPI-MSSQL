@@ -1,8 +1,5 @@
 function getUserRole(email) {
-  const adminEmails = (process.env.ADMIN_EMAILS || 'hikbahari1993@gmail.com')
-    .split(',')
-    .map(value => value.trim().toLowerCase());
-  return typeof email === 'string' && adminEmails.includes(email.trim().toLowerCase())
+  return typeof email === 'string' && email.trim().toLowerCase() === 'hikbahari1993@gmail.com'
     ? 'admin'
     : 'user';
 }

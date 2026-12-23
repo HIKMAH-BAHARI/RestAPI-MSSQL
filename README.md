@@ -59,9 +59,8 @@ sudo pm2 restart apibahari --update-env
 sudo pm2 logs apibahari --lines 50 --nostream
 ```
 
-Pastikan `ADMIN_EMAILS` memuat email admin dan `SECRET_KEY` memiliki panjang minimal
-32 byte. Setel `HTTPS_ENABLED=true` di `.env` server produksi yang menggunakan
-sertifikat `key.pem` dan `combined.pem`. Untuk HTTP localhost gunakan `HTTPS_ENABLED=false`.
+Pastikan akun admin `hikbahari1993@gmail.com` tersedia dan `SECRET_KEY` memiliki panjang minimal
+32 byte. Backend produksi menggunakan HTTPS dengan sertifikat `key.pem` dan `combined.pem`.
 Setelah frontend terbaru tersedia, login sebagai admin dan upload LISTUNG awal bulan,
 LISTUNG harian, serta List Pelunasan sesuai tanggal laporan.
 
