@@ -59,8 +59,10 @@ sudo pm2 restart apibahari --update-env
 sudo pm2 logs apibahari --lines 50 --nostream
 ```
 
-Pastikan akun admin `hikbahari1993@gmail.com` tersedia dan `SECRET_KEY` memiliki panjang minimal
-32 byte. Backend produksi menggunakan HTTPS dengan sertifikat `key.pem` dan `combined.pem`.
+Pastikan akun admin `hikbahari1993@gmail.com` tersedia. Pertahankan `SECRET_KEY` untuk
+autentikasi yang sudah ada, lalu isi `LISTUNG_SECRET_KEY` dengan secret acak terpisah minimal
+32 byte. Admin harus login ulang setelah konfigurasi ini aktif. Backend produksi menggunakan
+HTTPS dengan sertifikat `key.pem` dan `combined.pem`.
 Setelah frontend terbaru tersedia, login sebagai admin dan upload LISTUNG awal bulan,
 LISTUNG harian, serta List Pelunasan sesuai tanggal laporan.
 
