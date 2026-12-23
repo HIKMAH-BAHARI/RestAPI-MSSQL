@@ -93,6 +93,8 @@ const getTunggakan = async (params, pool = dbPool, reportDate = null) => {
   ISNULL(T.byrbunga, 0) AS byrbunga,
   ISNULL(T.tagpokok, 0) + ISNULL(T.tagbunga, 0) AS total_target_bulan,
   ISNULL(T.byrpokok, 0) + ISNULL(T.byrbunga, 0) AS total_bayar_bulan,
+  COALESCE(M.angsuran_pokok_mutasi, 0) AS angsuran_pokok_mutasi,
+  COALESCE(M.angsuran_margin_mutasi, 0) AS angsuran_margin_mutasi,
   ISNULL(N.angs_bulan, 0) AS angs_bulan,
   ISNULL(T.target_bulan, 0) AS target_bulan,
 
@@ -144,6 +146,16 @@ OUTER APPLY (
       OR LEFT(R.tgltagih, 6) = @reportYearMonth
     )
 ) T
+
+OUTER APPLY (
+  SELECT
+    SUM(MC.angsmdl) AS angsuran_pokok_mutasi,
+    SUM(MC.angsmgn) AS angsuran_margin_mutasi
+  FROM TOFLMC MC
+  WHERE MC.nokontrak = F.nokontrak
+    AND MC.tgltrn >= @reportYearMonth + '01'
+    AND MC.tgltrn <= CONVERT(VARCHAR(8), @asOf, 112)
+) M
 
 OUTER APPLY (
   SELECT TOP (1) ISNULL(R.tagmdl, 0) + ISNULL(R.tagmgn, 0) AS angs_bulan

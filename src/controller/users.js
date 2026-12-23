@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const UserModel = require('../models/users');
 const bcrypt = require('bcrypt');
 const verifyToken = require('../middleware/verifyToken');
+const { getUserRole } = require('../middleware/adminAccess');
 
 const getUserById = async (req, res) => {
   try {
@@ -29,7 +30,7 @@ const getUserById = async (req, res) => {
 };
 
 const loginUser = async (req, res) => {
-  secretKey = process.env.SECRET_KEY;
+  const secretKey = process.env.SECRET_KEY;
   const { email, password } = req.body;
 
   try {
@@ -46,7 +47,8 @@ const loginUser = async (req, res) => {
     const passwordMatch = await bcrypt.compare(String(password), String(user.password));
 
     if (passwordMatch) {
-      const token = jwt.sign({ id: user.id, email: user.email }, secretKey, { expiresIn: '1H' });
+      const role = getUserRole(user.email);
+      const token = jwt.sign({ id: user.id, email: user.email, role }, secretKey, { expiresIn: '1H' });
       return res.json({ success: true, message: 'Login berhasil', token });
     } else {
       return res.status(401).json({ success: false, message: 'Login gagal' });

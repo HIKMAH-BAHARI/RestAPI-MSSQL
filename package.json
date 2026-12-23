@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon src/index.js"
+    "start": "nodemon --watch src src/index.js",
+    "listung:migrate": "node scripts/migrateListung.js"
   },
   "author": "Tri Yuli Yanto",
   "license": "ISC",
@@ -19,7 +20,8 @@
     "multer": "^1.4.5-lts.1",
     "mysql2": "^3.5.0",
     "nodemon": "^2.0.22",
-    "pdfkit": "^0.19.1"
+    "pdfkit": "^0.19.1",
+    "xlsx": "0.18.5"
   },
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.5",

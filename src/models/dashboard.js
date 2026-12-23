@@ -1,4 +1,5 @@
 const dbPool = require('../config/databases');
+const { cacheSqlRead } = require('./requestCache');
 
 const summary = async (pool = dbPool) => {
   const SQLQuery = `
@@ -35,7 +36,7 @@ const summary = async (pool = dbPool) => {
         kdloc
   `;
 
-  const result = await pool.request().query(SQLQuery);
+  const result = await cacheSqlRead(pool, 'dashboard:summary', () => pool.request().query(SQLQuery));
 
   const rows = result.recordset;
 

@@ -1,5 +1,7 @@
 const dbPool = require('../config/databases');
 const mssql = require('mssql');
+const { getSettlements } = require('./listungStorage');
+const { cacheSqlRead } = require('./requestCache');
 
 const getAllCustomers = (pool = dbPool) => {
   const SQLQuery =
@@ -91,7 +93,7 @@ const ViewOs = (pool = dbPool) => {
                         ( TOFLMB.pokpby NOT IN ('12', '30','18') )  AND
                           ( TOFLMB.kdloc >= '00' AND TOFLMB.kdloc <= '99' )  AND 	
                           ( TOFLMB.stsacc NOT IN('W','C'))`;
-  return pool.query(SQLQuery);
+  return cacheSqlRead(pool, 'customers:os', () => pool.query(SQLQuery));
 };
 
 const ViewOsByKdloc = async (kdlocId, pool = dbPool) => {
@@ -107,7 +109,8 @@ const ViewOsByKdloc = async (kdlocId, pool = dbPool) => {
         TOFLMB.kdloc >= @kdlocId AND TOFLMB.kdloc <= @kdlocId
       )`;
 
-    const result = await pool.request().input('kdlocId', kdlocId).query(SQLQuery);
+    const result = await cacheSqlRead(pool, `customers:os:${kdlocId}`, () =>
+      pool.request().input('kdlocId', kdlocId).query(SQLQuery));
 
     return result.recordset;
   } catch (error) {
@@ -209,11 +212,19 @@ const getAllRealisasi = async (dateStart, dateEnd, pool = dbPool) => {
   }
 };
 
+const getPelunasan = async (dateStart, dateEnd) => {
+  const isoDate = value => `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`;
+  const result = await getSettlements(isoDate(dateStart), isoDate(dateEnd));
+  result.rows.sort((a, b) => b.tgllunas.localeCompare(a.tgllunas) || a.nokontrak.localeCompare(b.nokontrak));
+  return result;
+};
+
 module.exports = {
   getAllCustomers,
   searchCostomers,
   ViewOs,
   getAllArrears,
   ViewOsByKdloc,
-  getAllRealisasi
+  getAllRealisasi,
+  getPelunasan
 };

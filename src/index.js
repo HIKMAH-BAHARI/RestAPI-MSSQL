@@ -32,6 +32,7 @@ const rbbRouter = require('./routes/rbbs');
 // const tunggakanPusatRouter = require('./routes/tunggakanPusat');
 const tunggakanRouter = require('./routes/tunggakan');
 const dashboardRoutes = require('./routes/dashboard');
+const listungRoutes = require('./routes/listung');
 
 const app = express();
 app.use(compression());
@@ -52,6 +53,7 @@ app.use(
 );
 
 app.use(middlewareLogRequest);
+app.use('/listung/settlements', express.json({ limit: '5mb' }));
 app.use(express.json());
 app.use('/assets', express.static('public/images'));
 app.use('/users', usersRouters);
@@ -64,6 +66,7 @@ app.use('/rbb', rbbRouter);
 // app.use('/tunggakanPusat', tunggakanPusatRouter);
 app.use('/tunggakan', tunggakanRouter);
 app.use('/dashboard', dashboardRoutes);
+app.use('/listung', listungRoutes);
 app.use(compression());
 
 app.post('/upload', upload.single('photo'), (req, res) => {
@@ -80,10 +83,10 @@ app.use((err, req, res, next) => {
 
 // AKTIFKAN KETIKA MAU DIHOSTING
 
-https.createServer(options, app).listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
-});
-
-// app.listen(PORT, () => {
+// https.createServer(options, app).listen(PORT, () => {
 //   console.log(`Server listening on port ${PORT}`);
 // });
+
+app.listen(PORT, () => {
+  console.log(`Server listening on port ${PORT}`);
+});

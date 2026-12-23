@@ -7,6 +7,7 @@ const authenticateToken =require('../middleware/authenticateToken')
 // const cors = require('cors')
 // router.use(cors());
 router.use(authenticateToken); // untuk mengaktifkan semua authenticateToken
+router.get('/pelunasan', CustomerController.getPelunasan);
 
 //GET - OS Pembiayaan
 router.use(reportDatabase);

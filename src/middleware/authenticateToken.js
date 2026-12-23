@@ -16,7 +16,7 @@ const authenticateToken = (req, res, next) => {
       req.user = { role: 'static_user' };
       return next();
     }
-    const user = jwt.verify(token, secretKey);
+    const user = jwt.verify(token, secretKey, { algorithms: ['HS256'] });
     req.user = user;
     next();
   } catch (error) {

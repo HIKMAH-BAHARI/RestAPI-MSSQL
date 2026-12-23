@@ -1,4 +1,5 @@
 const dbPool = require('../config/databases');
+const { cacheSqlRead } = require('./requestCache');
 
 const COLUMN_LIMITS = {
   M_NERACA01: 10,
@@ -206,10 +207,11 @@ const cashRatio = async (hari, bulan, tahun, reportPool = dbPool) => {
     `;
 
   try {
-    const pool = await reportPool.connect();
-    const result = await pool.request().query(SQLQuery);
-
-    return result.recordset;
+    return await cacheSqlRead(reportPool, `cashratio:${day}:${month}:${tahun}`, async () => {
+      const pool = await reportPool.connect();
+      const result = await pool.request().query(SQLQuery);
+      return result.recordset;
+    });
   } catch (error) {
     throw new Error(`Failed to fetch cash ratio: ${error.message}`);
   }

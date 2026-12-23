@@ -50,10 +50,9 @@ const ViewOsByKdloc = async (req, res) => {
 
 const searchCostomers = async (req, res) => {
   const { body } = req;
-  const customer = await CustomerModel.searchCostomers(body, req.reportPool);
 
   try {
-    await CustomerModel.searchCostomers(body, req.reportPool);
+    const customer = await CustomerModel.searchCostomers(body, req.reportPool);
     res.status(201).json({
       message: 'Pencarian data sukses',
       data: customer,
@@ -116,6 +115,28 @@ const getAllRealisasi = async (req, res) => {
   }
 }
 
+const isReportDate = (value) => {
+  if (typeof value !== 'string' || !/^[1-9]\d{7}$/.test(value)) return false;
+  const iso = `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}`;
+  const date = new Date(iso);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso);
+};
+
+const getPelunasan = async (req, res) => {
+  const { datestart, dateend } = req.query;
+  if (!isReportDate(datestart) || !isReportDate(dateend) || datestart > dateend) {
+    return res.status(400).json({ message: 'Rentang tanggal pelunasan tidak valid.' });
+  }
+
+  try {
+    const { rows, days, missingDates, complete } = await CustomerModel.getPelunasan(datestart, dateend);
+    return res.json({ data: rows, days, missingDates, complete });
+  } catch (error) {
+    console.error('Gagal mengambil daftar pelunasan:', error.message);
+    return res.status(500).json({ message: 'Gagal mengambil daftar pelunasan.' });
+  }
+};
+
 module.exports = {
   getAllCustomers,
   searchCostomers,
@@ -123,4 +144,5 @@ module.exports = {
   getAllArrears,
   ViewOsByKdloc,
   getAllRealisasi,
+  getPelunasan,
 };

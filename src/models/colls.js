@@ -1,4 +1,5 @@
 const dbPool = require('../config/databases');
+const { cacheSqlRead } = require('./requestCache');
 
 const getAllColl = async (generateColl, pool = dbPool) => {
   try {
@@ -48,7 +49,7 @@ const getOsColl = (pool = dbPool) => {
 		WHERE ( stsrec IN ('A','N')) AND pokpby NOT IN ('12','30','18') AND stsacc NOT IN ('W','C') AND ststrn = '*' 
 		GROUP BY TOFLMB.kdloc,TOFLMB.colbaru ORDER BY TOFLMB.kdloc ASC, TOFLMB.colbaru ASC	`;
 
-  return pool.query(SQLQuery);
+  return cacheSqlRead(pool, 'colls:os', () => pool.query(SQLQuery));
 };
 
 const getNpf = (pool = dbPool) => {
@@ -65,7 +66,7 @@ WHERE
   TOFLMB.stsacc NOT IN('W', 'C') AND
   TOFLMB.colbaru IN ('3', '4', '5')`;
 
-  return pool.query(SQLQuery)
+  return cacheSqlRead(pool, 'colls:npf', () => pool.query(SQLQuery));
   }
 
 const getNpfLoc = (pool = dbPool) => {
@@ -82,7 +83,7 @@ WHERE
   TOFLMB.stsacc NOT IN('W', 'C') AND
   TOFLMB.colbaru IN ('3', '4', '5')`;
 
-  return pool.query(SQLQuery)
+  return cacheSqlRead(pool, 'colls:npfLoc', () => pool.query(SQLQuery));
 }
 
 module.exports = {
